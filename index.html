@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#03040a">
-<title>Anand Pandya — Quantitative Trader & Strategy Developer</title>
-<meta name="description" content="Quantitative trader and strategy developer. FX, crypto and derivatives. Econometric research and systems in Python, MQL5 and C++.">
+<title>Anand Pandya — Quant Developer at Rize Exchange</title>
+<meta name="description" content="Quant developer at Rize Exchange. Derivatives exchange build, volatility and derivatives modelling, market making and HFT in futures and options. Systems in Go, Python, C++ and MQL5.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,300;1,6..72,400;1,6..72,500&family=Libre+Franklin:wght@300;400;500;600&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet">
@@ -57,7 +57,14 @@ a{color:inherit}
 .boot-meta{font-family:var(--mono);font-size:10px;color:var(--ink3);letter-spacing:.16em;display:flex;gap:1.4rem}
 
 /* ── MASTHEAD ── */
-header{position:fixed;top:0;left:0;right:0;z-index:600;display:flex;align-items:center;justify-content:space-between;padding:1rem var(--pad);transition:background .5s,backdrop-filter .5s,border-color .5s;border-bottom:1px solid transparent}
+header{position:fixed;top:0;left:0;right:0;z-index:600;display:flex;align-items:center;justify-content:space-between;padding:1rem var(--pad);transition:top .5s cubic-bezier(.16,1,.3,1),background .5s,backdrop-filter .5s,border-color .5s;border-bottom:1px solid transparent}
+/* tucks away while you read downward, comes back the moment you
+   scroll up. Moved with `top`, never a transform: a transform would
+   make the header the containing block for the fixed mobile menu and
+   drag its links into view. */
+header.tuck{top:-120px}
+.skip{position:fixed;left:1rem;top:-80px;z-index:9600;background:var(--gold);color:#0a0a12;font-family:var(--sans);font-size:13px;font-weight:600;padding:.6rem 1rem;border-radius:3px;text-decoration:none;transition:top .2s}
+.skip:focus{top:1rem}
 header.solid{background:rgba(3,4,10,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom-color:var(--line2);box-shadow:0 3px 0 -2px var(--line2)}
 .brand{display:flex;align-items:center;gap:.65rem;text-decoration:none;font-family:var(--serif);font-weight:600;letter-spacing:-.02em;font-size:19px}
 .brand .orb{width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 14px 3px rgba(232,200,138,.6);flex-shrink:0}
@@ -72,10 +79,20 @@ nav a:hover::after,nav a.on::after{transform:scaleX(1);transform-origin:left}
 .burger.x span:nth-child(2){opacity:0}
 .burger.x span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg)}
 
-.rail{position:fixed;right:calc(var(--pad)*.42);top:50%;transform:translateY(-50%);z-index:500;display:flex;flex-direction:column;align-items:center;gap:.8rem}
-.rail-tick{width:1px;height:15px;background:rgba(210,205,195,.2);transition:background .4s,height .4s}
-.rail-tick.on{background:var(--gold);height:28px;box-shadow:0 0 8px rgba(232,200,138,.6)}
-#hud{position:fixed;left:var(--pad);bottom:1.4rem;z-index:500;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--ink2);display:grid;gap:.28rem;pointer-events:none;opacity:0;transition:opacity .6s}
+/* side rail doubles as navigation: each tick jumps to its section and
+   names it on hover. The hit area is wider and taller than the line. */
+.rail{position:fixed;right:calc(var(--pad)*.42);top:50%;transform:translateY(-50%);z-index:500;display:flex;flex-direction:column;align-items:center;gap:.15rem}
+.rail-tick{position:relative;display:block;width:26px;height:27px;transition:height .4s cubic-bezier(.16,1,.3,1)}
+.rail-tick::before{content:'';position:absolute;left:50%;top:6px;bottom:6px;width:1px;transform:translateX(-50%);background:rgba(210,205,195,.2);transition:background .4s,box-shadow .4s}
+.rail-tick.on{height:40px}
+.rail-tick.on::before{background:var(--gold);box-shadow:0 0 8px rgba(232,200,138,.6)}
+.rail-tick:hover::before{background:var(--ink)}
+.rail-tick.on:hover::before{background:var(--gold)}
+.rail-tick span{position:absolute;right:calc(100% + .2rem);top:50%;transform:translate(6px,-50%);opacity:0;pointer-events:none;white-space:nowrap;font-family:var(--mono);font-size:11px;letter-spacing:.04em;color:var(--ink);background:rgba(3,4,10,.82);border:1px solid var(--line);padding:.3rem .6rem;border-radius:2px;transition:opacity .25s,transform .25s cubic-bezier(.16,1,.3,1)}
+.rail-tick:hover span,.rail-tick:focus-visible span{opacity:1;transform:translate(0,-50%)}
+/* the flight readout sits on whichever side the text is not */
+#hud{position:fixed;left:var(--pad);bottom:1.4rem;z-index:500;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--ink2);display:grid;gap:.28rem;pointer-events:none;opacity:0;transition:opacity .45s}
+#hud.r{left:auto;right:var(--pad);text-align:right}
 #hud.on{opacity:1}
 #hud b{font-weight:400;color:var(--gold)}
 #hud .warn{color:var(--ember)}
@@ -85,8 +102,14 @@ nav a:hover::after,nav a.on::after{transform:scaleX(1);transform-origin:left}
 .dock.right{justify-content:flex-end}
 .dock.mid{justify-content:center;min-height:100vh;min-height:100svh;text-align:center}
 .dock.left::before,.dock.right::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none}
-.dock.left::before{background:linear-gradient(90deg,rgba(3,4,10,.84) 0%,rgba(3,4,10,.56) 28%,rgba(3,4,10,.14) 52%,transparent 68%)}
-.dock.right::before{background:linear-gradient(270deg,rgba(3,4,10,.84) 0%,rgba(3,4,10,.56) 28%,rgba(3,4,10,.14) 52%,transparent 68%)}
+/* The scrim is measured from the panel, not the viewport, so the text
+   keeps the same backing on a 1000px laptop and a 2500px monitor; the
+   far side of the screen stays open to the view. */
+.dock.left::before{background:linear-gradient(90deg,rgba(3,4,10,.86) 0,rgba(3,4,10,.7) calc(var(--pad) + 380px),rgba(3,4,10,.38) calc(var(--pad) + 620px),rgba(3,4,10,.1) calc(var(--pad) + 800px),transparent calc(var(--pad) + 960px))}
+.dock.right::before{background:linear-gradient(270deg,rgba(3,4,10,.86) 0,rgba(3,4,10,.7) calc(var(--pad) + 380px),rgba(3,4,10,.38) calc(var(--pad) + 620px),rgba(3,4,10,.1) calc(var(--pad) + 800px),transparent calc(var(--pad) + 960px))}
+/* a soft dark halo under reading text, for the moments a bright star
+   or the galaxy core drifts behind it */
+.panel :is(p,li,small,h2,h3,.job-org,.job-yr,.skill-h,time){text-shadow:0 1px 14px rgba(3,4,10,.75),0 0 2px rgba(3,4,10,.55)}
 .panel{width:min(540px,100%);min-width:0}
 .panel.wide{width:min(680px,100%);min-width:0}
 .gap{height:26vh}
@@ -149,12 +172,22 @@ nav a:hover::after,nav a.on::after{transform:scaleX(1);transform-origin:left}
 .stat small{display:block;margin-top:.5rem;font-family:var(--sans);font-size:12.5px;color:var(--ink2);font-weight:400;line-height:1.5}
 
 .tl{position:relative;padding-left:1.8rem}
-.tl::before{content:'';position:absolute;left:0;top:.6rem;bottom:.6rem;width:1px;background:linear-gradient(var(--gold),var(--violet),transparent)}
+/* The timeline draws itself top to bottom when it comes into view and
+   each role's marker lands as the line reaches it, so the order of the
+   career reads before a word of it is read. */
+.tl::before{content:'';position:absolute;left:0;top:.6rem;bottom:.6rem;width:1px;background:linear-gradient(var(--gold),var(--violet),transparent);transform:scaleY(0);transform-origin:top;transition:transform 1.5s cubic-bezier(.65,0,.35,1) .15s}
+.tl.in::before{transform:none}
 .job{position:relative;padding-bottom:2.5rem}
 .job:last-child{padding-bottom:0}
-.job::before{content:'';position:absolute;left:calc(-1.8rem - 3.5px);top:.55rem;width:8px;height:8px;border-radius:50%;background:var(--void);border:1px solid var(--gold)}
+.job::before{content:'';position:absolute;left:calc(-1.8rem - 3.5px);top:.55rem;width:8px;height:8px;border-radius:50%;background:var(--void);border:1px solid var(--gold);opacity:0;transform:scale(.2);transition:opacity .4s ease,transform .6s cubic-bezier(.34,1.56,.64,1)}
+.tl.in .job::before{opacity:1;transform:none}
+.tl.in .job:nth-child(1)::before{transition-delay:.2s}
+.tl.in .job:nth-child(2)::before{transition-delay:.6s}
+.tl.in .job:nth-child(3)::before{transition-delay:.9s}
+.tl.in .job:nth-child(4)::before{transition-delay:1.2s}
 .job.now::before{background:var(--gold);box-shadow:0 0 16px 4px rgba(232,200,138,.55)}
 .job-yr{font-family:var(--mono);font-size:11.5px;color:var(--gold);letter-spacing:.15em;margin-bottom:.35rem}
+.job-yr .live-dot{display:inline-block;margin-right:.6rem;vertical-align:1px}
 .job h3{font-family:var(--serif);font-size:1.24rem;font-weight:600;letter-spacing:-.018em;line-height:1.25}
 .job-org{font-family:var(--sans);font-size:12.5px;font-weight:500;letter-spacing:.04em;color:var(--ink2);margin-bottom:.8rem}
 .job ul{list-style:none;display:grid;gap:.3rem}
@@ -165,10 +198,36 @@ nav a:hover::after,nav a.on::after{transform:scaleX(1);transform-origin:left}
 .win b{display:block;font-family:var(--serif);font-size:15px;font-weight:600}
 .win small{font-family:var(--sans);font-size:12.5px;color:var(--ink2);font-weight:400}
 
+/* previous roles: title, company and dates always visible,
+   the bullet points fold away behind each role's own toggle */
+.tl .pj{padding-bottom:1.9rem}
+.tl .pj:last-child{padding-bottom:0}
+.pj>summary{display:block;list-style:none;cursor:pointer;user-select:none;-webkit-user-select:none}
+.pj>summary::-webkit-details-marker{display:none}
+.pj>summary::marker{content:''}
+.pj-top{display:flex;align-items:center;gap:1.1rem;margin-bottom:.35rem}
+.pj-top .pj-tog::before{content:'';display:block;width:14px;height:1px;background:rgba(210,205,195,.28);margin-right:.15rem}
+.pj-top .job-yr{margin-bottom:0}
+.pj .job-org{margin-bottom:0}
+.pj h3{transition:color .25s}
+.pj>summary:hover h3{color:#fff}
+.pj-tog{display:inline-flex;align-items:center;gap:.5rem;flex-shrink:0;font-family:var(--sans);font-size:10.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--ink2);transition:color .25s}
+.pj>summary:hover .pj-tog,.pj[open] .pj-tog{color:var(--gold)}
+.pj-tog i{display:block;width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .35s cubic-bezier(.16,1,.3,1)}
+.pj[open] .pj-tog i{transform:translateY(1px) rotate(-135deg)}
+.pj-hide{display:none}
+.pj[open] .pj-hide{display:inline}
+.pj[open] .pj-show{display:none}
+/* height is animated from script so the roles below slide down
+   rather than jumping; without script it simply opens */
+.pj-body{overflow:hidden}
+.pj-body>ul{padding-top:.8rem}
+
 .filters{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1.4rem}
 .filters button{font-family:var(--sans);font-size:11px;font-weight:600;letter-spacing:.11em;text-transform:uppercase;padding:.6rem 1.1rem;border-radius:999px;color:var(--ink2);cursor:pointer}
 .filters button:hover{color:#fff}
 .filters button.on{color:#0a0a12;background:rgba(240,205,142,.94);border-color:rgba(255,238,196,.75);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 8px 26px -12px rgba(232,200,138,.9)}
+.filters .n{font-family:var(--mono);font-weight:400;letter-spacing:0;margin-left:.4rem;opacity:.62}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
 .card{position:relative;overflow:hidden;text-decoration:none;background:rgba(8,11,24,.4);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);border:1px solid var(--line2);border-radius:3px;padding:1.2rem 1.25rem;display:flex;flex-direction:column;gap:.5rem;transition:border-color .4s,background .4s,transform .4s cubic-bezier(.16,1,.3,1),box-shadow .4s}
 .card::after{content:'';position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .4s;background:radial-gradient(160px 160px at var(--mx,50%) var(--my,50%),rgba(232,200,138,.12),transparent 70%)}
@@ -196,6 +255,19 @@ nav a:hover::after,nav a.on::after{transform:scaleX(1);transform-origin:left}
 .perf-widget-img{max-width:100%;height:auto;display:block;margin:0 auto;border-radius:4px;mix-blend-mode:screen}
 .perf-widget-plain{mix-blend-mode:normal}
 
+/* While Myfxbook's images load, hold their space with a slow sheen
+   instead of a broken-image icon; if they never arrive, say so and
+   link to the statement itself. */
+.perf-widget-img{transition:opacity .6s ease}
+.perf-chart-card.loading .perf-widget-link{min-height:120px;border-radius:4px;background:linear-gradient(100deg,rgba(255,255,255,.025) 38%,rgba(255,255,255,.07) 50%,rgba(255,255,255,.025) 62%) 0 0/260% 100% no-repeat;animation:sheen 1.6s linear infinite}
+.perf-chart-card.loading .perf-widget-img{opacity:0}
+@keyframes sheen{from{background-position:110% 0}to{background-position:-10% 0}}
+.perf-fail{display:none;border:1px solid var(--line);border-radius:4px;padding:1.05rem 1.2rem;font-family:var(--sans);font-size:14px;line-height:1.6;color:var(--ink2);background:rgba(3,4,10,.5)}
+.perf-fail a{color:var(--gold);text-underline-offset:3px}
+.perf-chart-card.failed .perf-widget-link{display:none}
+.perf-chart-card.failed .perf-fail{display:block}
+.perf-chart-card.failed.quiet,.perf-chart-card.failed .perf-chart-foot{display:none}
+
 .perf-chart-foot{display:flex;justify-content:center;gap:.8rem;margin-top:.6rem;font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;color:var(--ink3)}
 .perf-chart-foot span{display:flex;align-items:center;gap:.45rem}
 .perf-foot{display:flex;align-items:center;flex-wrap:wrap;gap:1.5rem 2.2rem}
@@ -216,6 +288,16 @@ nav a:hover::after,nav a.on::after{transform:scaleX(1);transform-origin:left}
 .mailto:hover{color:var(--gold)}
 .mailto:hover::after{transform:scaleX(1);transform-origin:left}
 .links{display:flex;gap:.6rem;flex-wrap:wrap}
+.mail-row{display:flex;align-items:center;gap:.4rem 1rem;flex-wrap:wrap;margin-bottom:1.7rem}
+.mail-row .mailto{margin-bottom:0}
+.copy{display:inline-flex;align-items:center;gap:.5rem;font-family:var(--sans);font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink2);padding:.55rem .95rem;border-radius:999px;cursor:pointer}
+.copy:hover{color:#fff}
+.copy svg{width:13px;height:13px;flex-shrink:0}
+.copy .ok{display:none}
+.copy.done{color:#6fe0a0;border-color:rgba(111,224,160,.5)}
+.copy.done .ok{display:block;animation:tick .4s cubic-bezier(.34,1.56,.64,1)}
+.copy.done .cp{display:none}
+@keyframes tick{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
 .avail{color:var(--ink2);font-weight:400;font-size:16px;margin-top:1.9rem;line-height:1.7}
 .avail b{color:var(--ink);font-weight:600}
 footer{padding:1.5rem var(--pad);border-top:1px solid var(--line2);display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;font-family:var(--sans);font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);background:rgba(3,4,10,.55)}
@@ -321,6 +403,11 @@ footer{padding:1.5rem var(--pad);border-top:1px solid var(--line2);display:flex;
 #tiltbtn{border-radius:999px}
 #tiltbtn i{display:block;width:11px;height:16px;border:1.5px solid var(--gold);border-radius:6px;position:relative}
 #tiltbtn i::after{content:'';position:absolute;left:50%;top:2px;width:1.5px;height:4px;background:var(--gold);transform:translateX(-50%)}
+/* seven sections in the bar: tighten it before it runs out of room */
+@media(max-width:1180px) and (min-width:901px){
+  nav ul{gap:1.15rem}
+  nav a{font-size:11.5px;letter-spacing:.07em}
+}
 @media(max-width:900px){
   .rail,#hud{display:none}
   /* A backdrop-filter makes an element the containing block for its
@@ -332,6 +419,8 @@ footer{padding:1.5rem var(--pad);border-top:1px solid var(--line2);display:flex;
   /* every control gets a finger-sized hit area */
   .btn{padding:1rem 1.6rem;font-size:13px}
   .filters button{padding:.7rem 1.15rem;font-size:12px}
+  .pj-tog{font-size:11.5px}
+  .copy{padding:.8rem 1.15rem;font-size:12px}
   .tag{font-size:13.5px;padding:.5rem .9rem}
   .burger{padding:11px;margin:-11px -11px -11px 0}
   header{padding:.9rem var(--pad);padding-top:max(.9rem, env(safe-area-inset-top))}
@@ -347,7 +436,8 @@ footer{padding:1.5rem var(--pad);border-top:1px solid var(--line2);display:flex;
   nav ul{position:fixed;inset:0;overscroll-behavior:contain;background:rgba(3,4,10,.97);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);flex-direction:column;align-items:center;justify-content:center;gap:2.1rem;transform:translateY(-100%);transition:transform .55s cubic-bezier(.76,0,.24,1)}
   nav ul.open{transform:none}
   nav a{font-family:var(--serif);font-size:1.5rem;font-weight:500;letter-spacing:-.02em;text-transform:none;color:var(--ink)}
-  .burger{display:flex;position:relative;z-index:10}
+  /* above the open menu (z 700), or the X can't be tapped to close it */
+  .burger{display:flex;position:relative;z-index:710}
   .dock{min-height:auto;padding:4rem var(--pad)}
   .dock.left,.dock.right{justify-content:center}
   .dock.left::before,.dock.right::before{background:linear-gradient(180deg,transparent 0%,rgba(3,4,10,.7) 10%,rgba(3,4,10,.82) 50%,rgba(3,4,10,.7) 90%,transparent 100%)}
@@ -375,13 +465,14 @@ footer{padding:1.5rem var(--pad);border-top:1px solid var(--line2);display:flex;
   .job::before{left:calc(-1.4rem - 3.5px)}
 }
 @media(prefers-reduced-motion:reduce){
-  *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;animation-delay:0s !important;transition-delay:0s !important}
   html{scroll-behavior:auto}
   .rv,.hero-name span,.beat q .w,.beat cite{opacity:1 !important;transform:none !important;filter:none !important}
 }
 </style>
 </head>
 <body>
+<a class="skip" href="#performance">Skip to content</a>
 
 <canvas id="space"></canvas>
 <div id="grade"></div>
@@ -439,20 +530,24 @@ footer{padding:1.5rem var(--pad);border-top:1px solid var(--line2);display:flex;
   <nav><ul id="menu">
     <li><a href="#performance">Performance</a></li>
     <li><a href="#track">Track record</a></li>
-    <li><a href="#work">Work</a></li>
+    <li><a href="#work">Career</a></li>
     <li><a href="#systems">Systems</a></li>
-    <li><a href="#craft">Craft</a></li>
+    <li><a href="#craft">Capability</a></li>
     <li><a href="#study">Study</a></li>
     <li><a href="#contact">Contact</a></li>
   </ul></nav>
   <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
 </header>
 
-<div class="rail" id="rail">
-  <div class="rail-tick"></div><div class="rail-tick"></div><div class="rail-tick"></div>
-  <div class="rail-tick"></div><div class="rail-tick"></div><div class="rail-tick"></div>
-  <div class="rail-tick"></div>
-</div>
+<nav class="rail" id="rail" aria-label="Sections">
+  <a class="rail-tick" href="#performance"><span>Performance</span></a>
+  <a class="rail-tick" href="#track"><span>Track record</span></a>
+  <a class="rail-tick" href="#work"><span>Career</span></a>
+  <a class="rail-tick" href="#systems"><span>Systems</span></a>
+  <a class="rail-tick" href="#craft"><span>Capability</span></a>
+  <a class="rail-tick" href="#study"><span>Study</span></a>
+  <a class="rail-tick" href="#contact"><span>Contact</span></a>
+</nav>
 <div id="hud">
   <div>DEPTH <b id="hudkpc">0.00 kpc</b></div>
   <div>SECTOR <b id="hudsec">—</b></div>
@@ -466,7 +561,7 @@ footer{padding:1.5rem var(--pad);border-top:1px solid var(--line2);display:flex;
       <div class="hero-tag">Dubai &nbsp;·&nbsp; Surat &nbsp;·&nbsp; 24-hour markets</div>
       <h1 class="hero-name" id="heroname"><span class="ln1">ANAND</span><span class="ln2">Pandya</span></h1>
       <div class="hero-rule"></div>
-      <p class="hero-role">Quantitative trader and strategy developer.</p>
+      <p class="hero-role">Quant developer at Rize Exchange.</p>
       <div class="hero-live">
         <span class="live-dot"></span><span>Experienced in</span>
         <span id="tape">Forex</span><span class="caret"></span>
@@ -499,7 +594,8 @@ footer{padding:1.5rem var(--pad);border-top:1px solid var(--line2);display:flex;
       </div>
 
       <div class="perf-wrap rv">
-        <div class="perf-chart-card">
+        <div class="perf-chart-card loading">
+          <div class="perf-fail">The live equity chart from Myfxbook didn't load. <a href="https://www.myfxbook.com/statements/12210710/statement.html" target="_blank" rel="noopener">Open the verified statement on Myfxbook</a>.</div>
           <a class="perf-widget-link" href="https://www.myfxbook.com/statements/12210710/statement.html" target="_blank" rel="noopener">
             <img class="perf-widget-img" alt="mean_rev_test live equity widget" width="680" height="280" src="https://widgets.mfbcdn.net/custom-widget?id=12210710&amp;width=680&amp;height=280&amp;bart=0&amp;linet=0&amp;symbol=XAUUSD&amp;magic=-1&amp;title=mean_rev_test&amp;titles=12&amp;bgColor=03040a&amp;gridColor=2a2630&amp;lineColor=e8c88a&amp;barColor=ff8d65&amp;bar1Color=ff8d65&amp;fontColor=f6f4f0&amp;chartbgc=0a0a12&amp;equityColor=ff8a3c"/>
           </a>
@@ -508,7 +604,7 @@ footer{padding:1.5rem var(--pad);border-top:1px solid var(--line2);display:flex;
           </div>
         </div>
 
-        <div class="perf-chart-card">
+        <div class="perf-chart-card loading quiet">
           <a class="perf-widget-link" href="https://www.myfxbook.com/statements/12210710/statement.html" target="_blank" rel="noopener">
             <img class="perf-widget-img perf-widget-plain" alt="mean_rev_test stats widget" src="https://widget.mfbcdn.net/widget/widget.png?accountOid=12210710&amp;type=4"/>
           </a>
@@ -545,40 +641,61 @@ footer{padding:1.5rem var(--pad);border-top:1px solid var(--line2);display:flex;
       <div class="head rv">
         <div class="coord">03</div>
         <h2>Career</h2>
-        <p>Discretionary first, systematic now.</p>
+        <p>Discretionary first, then systematic. Now building the exchange itself.</p>
       </div>
       <div class="tl rv">
         <article class="job now">
-          <div class="job-yr">Present</div>
-          <h3>Quantitative Trader &amp; Strategy Developer</h3>
-          <div class="job-org">Proprietary trading firm, Dubai</div>
+          <div class="job-yr"><span class="live-dot" aria-hidden="true"></span>Present</div>
+          <h3>Quant Developer</h3>
+          <div class="job-org">Rize Exchange</div>
           <ul>
-            <li>Run the firm's proprietary book across FX and crypto</li>
-            <li>Build semi-automated execution systems in Python and MQL5</li>
-            <li>Take strategies from research through backtest to live deployment</li>
-            <li>Manage portfolio risk across multiple instruments</li>
+            <li>Built the derivatives exchange from scratch</li>
+            <li>Volatility and derivatives modelling for the listed contracts</li>
+            <li>Set contract structure, from strike gaps to expiry cycles</li>
+            <li>Develop market-making algorithms for the venue</li>
+            <li>Build HFT strategies across futures and options</li>
           </ul>
         </article>
-        <article class="job">
-          <div class="job-yr">2024 — 2025</div>
-          <h3>Junior Trader &amp; Analyst</h3>
-          <div class="job-org">Jainam HRH Group</div>
-          <ul>
+
+        <details class="job pj">
+          <summary>
+            <div class="pj-top"><span class="job-yr">2025 — 2026</span><span class="pj-tog"><span class="pj-show">Details</span><span class="pj-hide">Hide</span><i aria-hidden="true"></i></span></div>
+            <h3>Quantitative Trader &amp; Strategy Developer</h3>
+            <div class="job-org">Atherium Investments LLC / myassetbridge</div>
+          </summary>
+          <div class="pj-body"><ul>
+            <li>Ran the firm's proprietary book across FX and crypto</li>
+            <li>Built semi-automated execution systems in Python and MQL5</li>
+            <li>Took strategies from research through backtest to live deployment</li>
+            <li>Managed portfolio risk across multiple instruments</li>
+          </ul></div>
+        </details>
+
+        <details class="job pj">
+          <summary>
+            <div class="pj-top"><span class="job-yr">2024 — 2025</span><span class="pj-tog"><span class="pj-show">Details</span><span class="pj-hide">Hide</span><i aria-hidden="true"></i></span></div>
+            <h3>Junior Trader &amp; Analyst</h3>
+            <div class="job-org">Jainam HRH Group</div>
+          </summary>
+          <div class="pj-body"><ul>
             <li>Traded derivatives strategies on Indian equity markets</li>
             <li>Monitored live risk through options Greeks</li>
             <li>Hedged the book using Python tooling and technical analysis</li>
-          </ul>
-        </article>
-        <article class="job">
-          <div class="job-yr">2022 — 2024</div>
-          <h3>Discretionary Trader &amp; Research Analyst</h3>
-          <div class="job-org">Independent</div>
-          <ul>
+          </ul></div>
+        </details>
+
+        <details class="job pj">
+          <summary>
+            <div class="pj-top"><span class="job-yr">2022 — 2024</span><span class="pj-tog"><span class="pj-show">Details</span><span class="pj-hide">Hide</span><i aria-hidden="true"></i></span></div>
+            <h3>Discretionary Trader &amp; Research Analyst</h3>
+            <div class="job-org">Independent</div>
+          </summary>
+          <div class="pj-body"><ul>
             <li>Managed personal and private investor capital in FX and derivatives</li>
             <li>Ran hypothesis-led research and built strategies end to end</li>
             <li>Wrote the risk management framework from scratch</li>
-          </ul>
-        </article>
+          </ul></div>
+        </details>
       </div>
       <div class="wins rv">
         <div class="win"><b>Forex tournament winner</b><small>19.5% return, August 2024, cash prize</small></div>
@@ -600,10 +717,10 @@ footer{padding:1.5rem var(--pad);border-top:1px solid var(--line2);display:flex;
         <p>Eleven, all open source. C++, Python, MQL5.</p>
       </div>
       <div class="filters rv" id="filters">
-        <button class="on glass" data-f="all">All 11</button>
-        <button class="glass" data-f="cpp">C++</button>
-        <button class="glass" data-f="py">Python</button>
-        <button class="glass" data-f="mql">MQL5</button>
+        <button class="on glass" type="button" data-f="all" aria-pressed="true">All<span class="n"></span></button>
+        <button class="glass" type="button" data-f="cpp" aria-pressed="false">C++<span class="n"></span></button>
+        <button class="glass" type="button" data-f="py" aria-pressed="false">Python<span class="n"></span></button>
+        <button class="glass" type="button" data-f="mql" aria-pressed="false">MQL5<span class="n"></span></button>
       </div>
       <div class="grid rv" id="grid">
         <a class="card" data-lang="cpp" href="https://github.com/anandQuant/L3-Order-Flow-Visualizer-Spoofing-Detection-Engine" target="_blank" rel="noopener">
@@ -691,7 +808,7 @@ footer{padding:1.5rem var(--pad);border-top:1px solid var(--line2);display:flex;
         <div><div class="skill-h">Econometric models</div>
           <div class="tags"><span class="tag">ARCH</span><span class="tag">GARCH</span><span class="tag">VAR</span><span class="tag">ARIMA</span><span class="tag">HAR-RV</span><span class="tag">X-HAR</span><span class="tag">Hidden Markov Models</span><span class="tag">Regime detection</span><span class="tag">Binomial test</span><span class="tag">t-test</span></div></div>
         <div><div class="skill-h">What I build with</div>
-          <div class="tags"><span class="tag">Python</span><span class="tag">MQL5</span><span class="tag">C++</span><span class="tag">NumPy</span><span class="tag">pandas</span><span class="tag">SciPy</span><span class="tag">hmmlearn</span><span class="tag">scikit-learn</span><span class="tag">Black-Scholes</span><span class="tag">Machine learning</span><span class="tag">Data engineering</span></div></div>
+          <div class="tags"><span class="tag">Python</span><span class="tag">Go</span><span class="tag">C++</span><span class="tag">MQL5</span><span class="tag">APIs</span><span class="tag">WebSocket</span><span class="tag">NumPy</span><span class="tag">pandas</span><span class="tag">SciPy</span><span class="tag">hmmlearn</span><span class="tag">scikit-learn</span><span class="tag">Black-Scholes</span><span class="tag">Machine learning</span><span class="tag">Data engineering</span></div></div>
       </div>
     </div>
   </section>
@@ -726,7 +843,14 @@ footer{padding:1.5rem var(--pad);border-top:1px solid var(--line2);display:flex;
         <h2>Contact</h2>
       </div>
       <div class="rv">
-        <a class="mailto" href="mailto:pandyaanand21@gmail.com">pandyaanand21@gmail.com</a>
+        <div class="mail-row">
+          <a class="mailto" href="mailto:pandyaanand21@gmail.com">pandyaanand21@gmail.com</a>
+          <button class="copy glass" type="button" id="copymail" data-copy="pandyaanand21@gmail.com">
+            <svg class="cp" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg>
+            <svg class="ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"/></svg>
+            <span class="copy-label">Copy email</span>
+          </button>
+        </div>
         <div class="links">
           <button class="btn solid glass" type="button" id="gate-open">Interested in algo strategies?</button>
         </div>
@@ -742,12 +866,23 @@ footer{padding:1.5rem var(--pad);border-top:1px solid var(--line2);display:flex;
 
   <footer>
     <span>© 2026 Anand Pandya</span>
-    <span>Quantitative trader &amp; developer</span>
+    <span>Quant developer · Rize Exchange</span>
     <span>Dubai · India</span>
   </footer>
 </main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* If the three.js CDN is blocked or down, the rest of the page must
+   still work. The main script builds a few vectors before anything
+   else runs, so stand in for those two constructors; initSpace() then
+   bails out to the flat background instead of the whole script dying
+   and leaving visitors stuck on the loading screen. */
+if(typeof window.THREE === 'undefined'){
+  window.__noThree = true;
+  window.THREE = { Vector3:function(){}, Quaternion:function(){} };
+}
+</script>
 <script>
 (function(){
 'use strict';
@@ -1862,6 +1997,9 @@ function blit(mat, target){
 function initBloom(){
   var pr = renderer.getPixelRatio();
   var w = innerWidth*pr, h = innerHeight*pr;
+  /* the scene target is normally made by initPost, but bloom needs it
+     even when lensing is off (?nolens), so make it here if missing */
+  if(!rt) rt = makeRT(w, h, true);
   rtL  = makeRT(w, h, true);
   rtB1 = makeRT(w/2, h/2, false);
   rtB2 = makeRT(w/2, h/2, false);
@@ -1884,10 +2022,7 @@ function initBloom(){
 
 function initPost(){
   var pr = renderer.getPixelRatio();
-  rt = new THREE.WebGLRenderTarget(Math.floor(innerWidth*pr), Math.floor(innerHeight*pr), {
-    minFilter:THREE.LinearFilter, magFilter:THREE.LinearFilter,
-    format:THREE.RGBAFormat, stencilBuffer:false, depthBuffer:true
-  });
+  if(!rt) rt = makeRT(innerWidth*pr, innerHeight*pr, true);
   postMat = new THREE.ShaderMaterial({
     uniforms:{
       uScene:{value:rt.texture},
@@ -1953,6 +2088,7 @@ function updateWarp(vel3){
 }
 
 function initSpace(){
+  if(window.__noThree) throw new Error('three.js did not load');
   renderer = new THREE.WebGLRenderer({canvas:document.getElementById('space'),antialias:false,alpha:false,powerPreference:'high-performance'});
   renderer.setSize(innerWidth,innerHeight);
   renderer.setPixelRatio(Math.min(devicePixelRatio, Q.pr));
@@ -2346,13 +2482,21 @@ var navLinks = [].slice.call(document.querySelectorAll('#menu a'));
 var secIds = ['performance','track','work','systems','craft','study','contact'];
 var secNames = ['01 PERFORMANCE','02 TRACK RECORD','03 CAREER','04 SYSTEMS','05 CAPABILITY','06 STUDY','07 CONTACT'];
 
+var lastY = 0, hudSide = '', hudWant = false, hudT = 0;
 function onScroll(){
+  var y = window.scrollY || window.pageYOffset;
   var max = document.documentElement.scrollHeight - innerHeight;
-  scrollP = max>0 ? scrollY/max : 0;
+  scrollP = max>0 ? y/max : 0;
   prog.style.width = (scrollP*100)+'%';
-  hdr.classList.toggle('solid', scrollY>60);
-  cue.classList.toggle('hide', scrollY>40);
-  hud.classList.toggle('on', scrollY>innerHeight*.6);
+  hdr.classList.toggle('solid', y>60);
+  cue.classList.toggle('hide', y>40);
+
+  /* header: out of the way while reading down, back on the way up */
+  var dy = y - lastY, menuOpen = document.getElementById('menu').classList.contains('open');
+  if(menuOpen || y < 140){ hdr.classList.remove('tuck'); lastY = y; }
+  else if(dy > 6){ hdr.classList.add('tuck'); lastY = y; }
+  else if(dy < -6){ hdr.classList.remove('tuck'); lastY = y; }
+
   hudkpc.textContent = (scrollP*8.14).toFixed(2)+' kpc';
   var active = -1;
   for(var i=0;i<secIds.length;i++){
@@ -2360,9 +2504,34 @@ function onScroll(){
     if(el && el.getBoundingClientRect().top < innerHeight*.45) active = i;
   }
   hudsec.textContent = active<0 ? '—' : secNames[active];
-  railTicks.forEach(function(t,i){ t.classList.toggle('on', i===active); });
-  navLinks.forEach(function(a,i){ a.classList.toggle('on', i===active); });
+  railTicks.forEach(function(t,i){
+    t.classList.toggle('on', i===active);
+    if(i===active) t.setAttribute('aria-current','location'); else t.removeAttribute('aria-current');
+  });
+  navLinks.forEach(function(a,i){
+    a.classList.toggle('on', i===active);
+    if(i===active) a.setAttribute('aria-current','location'); else a.removeAttribute('aria-current');
+  });
+
+  /* readout: on the side away from the text, hidden over the footer.
+     A side change fades out, swaps, and fades back in. */
+  var side = '';
+  if(active >= 0 && document.getElementById(secIds[active]).classList.contains('left')) side = 'r';
+  hudWant = y > innerHeight*.6 && (max - y) > 140;
+  if(side !== hudSide){
+    hudSide = side;
+    hud.classList.remove('on');
+    clearTimeout(hudT);
+    hudT = setTimeout(function(){
+      hudT = 0;
+      hud.classList.toggle('r', hudSide === 'r');
+      hud.classList.toggle('on', hudWant);
+    }, 420);
+  } else if(!hudT){
+    hud.classList.toggle('on', hudWant);
+  }
 }
+hdr.addEventListener('focusin', function(){ hdr.classList.remove('tuck'); });
 addEventListener('scroll', onScroll, {passive:true});
 setInterval(function(){
   huddil.textContent = '×'+dilation.toFixed(2);
@@ -2473,15 +2642,117 @@ function animatePCount(el){
   setTimeout(step,2000);
 })();
 
-document.getElementById('filters').addEventListener('click', function(e){
-  var b = e.target.closest('button'); if(!b) return;
-  [].slice.call(this.children).forEach(function(x){ x.classList.remove('on'); });
-  b.classList.add('on');
-  var f = b.dataset.f;
-  [].slice.call(document.querySelectorAll('.card')).forEach(function(card){
-    card.style.display = (f==='all' || card.dataset.lang===f) ? 'flex' : 'none';
+/* ══ SYSTEMS FILTER ══
+   Counts come from the cards themselves, so they stay right when a
+   system is added. Filtering animates: cards that leave fade out,
+   the ones that stay glide to their new places, and new ones rise in. */
+(function(){
+  var grid = document.getElementById('grid');
+  var cards = [].slice.call(grid.querySelectorAll('.card'));
+  var btns  = [].slice.call(document.querySelectorAll('#filters button'));
+  btns.forEach(function(b){
+    var f = b.dataset.f, n = cards.filter(function(c){ return f==='all' || c.dataset.lang===f; }).length;
+    var s = b.querySelector('.n'); if(s) s.textContent = n;
+  });
+  var seq = 0;
+  document.getElementById('filters').addEventListener('click', function(e){
+    var b = e.target.closest('button'); if(!b || b.classList.contains('on')) return;
+    btns.forEach(function(x){ var on = x===b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    var f = b.dataset.f, my = ++seq;
+    function want(c){ return f==='all' || c.dataset.lang===f; }
+    if(reduced || typeof grid.animate !== 'function'){
+      cards.forEach(function(c){ c.style.display = want(c) ? '' : 'none'; });
+      return;
+    }
+    cards.forEach(function(c){ if(c.getAnimations) c.getAnimations().forEach(function(a){ a.cancel(); }); });
+    var stay = [], out = [], into = [];
+    cards.forEach(function(c){
+      var vis = c.style.display !== 'none', w = want(c);
+      if(vis && w) stay.push(c); else if(vis) out.push(c); else if(w) into.push(c);
+    });
+    var first = stay.map(function(c){ return c.getBoundingClientRect(); });
+    out.forEach(function(c){
+      c.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(.96)'}],
+                {duration:170,easing:'ease-in',fill:'forwards'});
+    });
+    function settle(){
+      if(my !== seq) return;
+      out.forEach(function(c){ c.style.display = 'none'; if(c.getAnimations) c.getAnimations().forEach(function(a){ a.cancel(); }); });
+      into.forEach(function(c){ c.style.display = ''; });
+      stay.forEach(function(c,i){
+        var a = first[i], z = c.getBoundingClientRect();
+        var dx = a.left - z.left, dy = a.top - z.top;
+        if(Math.abs(dx) > .5 || Math.abs(dy) > .5)
+          c.animate([{transform:'translate('+dx+'px,'+dy+'px)'},{transform:'none'}],
+                    {duration:520,easing:'cubic-bezier(.16,1,.3,1)'});
+      });
+      into.forEach(function(c,i){
+        c.animate([{opacity:0,transform:'translateY(14px) scale(.97)'},{opacity:1,transform:'none'}],
+                  {duration:540,delay:60+i*45,easing:'cubic-bezier(.16,1,.3,1)',fill:'backwards'});
+      });
+    }
+    if(out.length) setTimeout(settle, 170); else settle();
+  });
+})();
+
+/* ══ PAST ROLES ══
+   Open and close with a height animation so the roles below slide
+   rather than jump. With reduced motion the native toggle is left alone. */
+[].slice.call(document.querySelectorAll('.pj')).forEach(function(d){
+  var sum = d.querySelector('summary'), body = d.querySelector('.pj-body');
+  if(!sum || !body) return;
+  sum.addEventListener('click', function(e){
+    if(reduced || typeof body.animate !== 'function') return;
+    e.preventDefault();
+    if(d._anim){ d._anim.cancel(); d._anim = null; }
+    if(!d.open || d._closing){
+      d._closing = false;
+      d.open = true;
+      var h = body.scrollHeight;
+      d._anim = body.animate([{height:'0px',opacity:0},{height:h+'px',opacity:1}],
+                             {duration:440,easing:'cubic-bezier(.16,1,.3,1)'});
+    } else {
+      d._closing = true;
+      var h2 = body.offsetHeight;
+      d._anim = body.animate([{height:h2+'px',opacity:1},{height:'0px',opacity:0}],
+                             {duration:320,easing:'cubic-bezier(.4,0,.2,1)'});
+    }
+    d._anim.onfinish = function(){
+      if(d._closing){ d.open = false; d._closing = false; }
+      d._anim = null;
+    };
   });
 });
+
+/* ══ COPY EMAIL ══ */
+(function(){
+  var b = document.getElementById('copymail'); if(!b) return;
+  var label = b.querySelector('.copy-label'), t = 0;
+  label.setAttribute('aria-live','polite');
+  function show(msg, ok){
+    b.classList.toggle('done', ok);
+    label.textContent = msg;
+    clearTimeout(t);
+    t = setTimeout(function(){ b.classList.remove('done'); label.textContent = 'Copy email'; }, 2400);
+  }
+  function legacy(text){
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly','');
+    ta.style.position = 'fixed'; ta.style.opacity = '0'; ta.style.top = '0';
+    document.body.appendChild(ta); ta.select();
+    var ok = false; try{ ok = document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(ta);
+    if(!ok) throw new Error('copy failed');
+  }
+  b.addEventListener('click', function(){
+    var text = b.dataset.copy;
+    var p = (navigator.clipboard && window.isSecureContext)
+      ? navigator.clipboard.writeText(text) : Promise.reject();
+    p.catch(function(){ legacy(text); })
+     .then(function(){ show('Copied', true); },
+           function(){ show('Couldn’t copy. Select the address instead', false); });
+  });
+})();
 if(!mobile && !reduced){
   [].slice.call(document.querySelectorAll('.card')).forEach(function(card){
     card.addEventListener('mousemove', function(e){
@@ -2500,7 +2771,7 @@ if(!mobile && !reduced){
     mouse.x=(x/innerWidth-.5)*2;
     mouse.y=(y/innerHeight-.5)*-2;
     cd.style.transform='translate('+x+'px,'+y+'px)';
-    ring.classList.toggle('hot', !!e.target.closest('a,button'));
+    ring.classList.toggle('hot', !!e.target.closest('a,button,summary'));
   },{passive:true});
   (function loop(){
     rx+=(x-rx)*.15; ry+=(y-ry)*.15;
@@ -2735,11 +3006,33 @@ var LEAD_MAILTO   = 'pandyaanand21@gmail.com';
   /* ?popup on the URL forces it open regardless of a stored answer,
      which is the only sane way to test it after you've already
      replied once. */
+  /* Asked once the visitor has seen some of the work (the Systems
+     section) or has spent 45 seconds on the page, never over the
+     opening view, and never on top of the open mobile menu. */
+  var fired = false;
+  function maybeOpen(){
+    if(fired || gate.classList.contains('on')) return;
+    var m = document.getElementById('menu');
+    if(m && m.classList.contains('open')){ setTimeout(maybeOpen, 4000); return; }
+    fired = true; open();
+  }
   var opener = document.getElementById('gate-open');
-  if(opener) opener.addEventListener('click', open);
+  if(opener) opener.addEventListener('click', function(){ fired = true; open(); });
 
   var forced = /[?&]popup/.test(location.search);
-  if(forced || !asked()) setTimeout(open, forced ? 900 : 2600);
+  if(forced) setTimeout(maybeOpen, 900);
+  else if(!asked()){
+    var trig = document.getElementById('systems');
+    if(trig && 'IntersectionObserver' in window){
+      var seen = new IntersectionObserver(function(es){
+        es.forEach(function(e){
+          if(e.isIntersecting){ seen.disconnect(); setTimeout(maybeOpen, 1400); }
+        });
+      },{threshold:.2});
+      seen.observe(trig);
+    }
+    setTimeout(maybeOpen, 45000);
+  }
 })();
 
 
@@ -2768,7 +3061,18 @@ var LEAD_MAILTO   = 'pandyaanand21@gmail.com';
   var imgs = [].slice.call(document.querySelectorAll('#performance .perf-widget-img'));
   if(!imgs.length) return;
   var PERIOD = 30*60*1000;
-  imgs.forEach(function(im){ im.dataset.base = im.getAttribute('src'); });
+  imgs.forEach(function(im){
+    var card = im.closest('.perf-chart-card');
+    im.dataset.base = im.getAttribute('src');
+    im.addEventListener('load', function(){
+      if(im.naturalWidth) card.classList.remove('loading','failed');
+    });
+    im.addEventListener('error', function(){
+      /* the cache-busted URL failed: try the plain one once more */
+      if(im.getAttribute('src') !== im.dataset.base){ im.src = im.dataset.base; return; }
+      card.classList.remove('loading'); card.classList.add('failed');
+    });
+  });
 
   function bust(){
     var stamp = Math.floor(Date.now()/PERIOD);
@@ -2776,11 +3080,18 @@ var LEAD_MAILTO   = 'pandyaanand21@gmail.com';
       var base = im.dataset.base;
       var next = base + (base.indexOf('?') > -1 ? '&' : '?') + 'cb=' + stamp;
       if(im.getAttribute('src') === next) return;
-      im.onerror = function(){ im.onerror = null; im.src = base; };
       im.src = next;
     });
   }
   bust();
+  /* a very slow connection: stop the placeholder and offer the link,
+     but still swap the chart in if it turns up afterwards */
+  setTimeout(function(){
+    imgs.forEach(function(im){
+      var c = im.closest('.perf-chart-card');
+      if(c.classList.contains('loading')){ c.classList.remove('loading'); c.classList.add('failed'); }
+    });
+  }, 15000);
   setInterval(bust, PERIOD);
   /* a tab left open overnight catches up the moment it is looked at */
   document.addEventListener('visibilitychange', function(){
@@ -2805,7 +3116,13 @@ function lockScroll(on){
     document.body.style.top = '';
     document.body.style.left = '';
     document.body.style.right = '';
+    lastY = lockY;              /* don't read the restore as a scroll down */
+    /* jump straight back: html has smooth scrolling on, which would
+       otherwise glide the page down from the top every time */
+    var root = document.documentElement, sb = root.style.scrollBehavior;
+    root.style.scrollBehavior = 'auto';
     window.scrollTo(0, lockY);
+    root.style.scrollBehavior = sb;
   }
   document.body.classList.toggle('locked', on);
 }
